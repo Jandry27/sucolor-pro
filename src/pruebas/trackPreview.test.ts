@@ -39,11 +39,12 @@ describe('vista previa de seguimiento para redes sociales', () => {
 
     it('reconoce User-Agent de WhatsApp y Facebook con su versión', () => {
         const ruta = vercelConfig.rewrites.find(regla => regla.source === '/track/:codigo');
-        const patron = ruta?.has.find(condicion => condicion.key === 'user-agent')?.value;
-        expect(patron).toBeDefined();
-        if (!patron) throw new Error('Falta la regla de User-Agent para compartir órdenes.');
+        const valor = ruta?.has?.find(condicion => condicion.key === 'user-agent')?.value;
+        const patron = typeof valor === 'object' && valor !== null ? valor.re : valor;
+        expect(typeof patron).toBe('string');
+        if (typeof patron !== 'string') throw new Error('Falta la regla de User-Agent para compartir órdenes.');
 
-        const coincidencia = new RegExp(patron.replace('(?i)', ''), 'i');
+        const coincidencia = new RegExp(patron, 'i');
         expect(coincidencia.test('WhatsApp/2.24 Preview Bot')).toBe(true);
         expect(coincidencia.test('facebookexternalhit/1.1')).toBe(true);
     });
