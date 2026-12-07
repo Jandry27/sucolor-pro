@@ -45,6 +45,22 @@
   "rewrites": [
     { "source": "/admin", "destination": "/index.html" },
     { "source": "/administracion/:path*", "destination": "/index.html" },
+    {
+      "source": "/track/:codigo",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i)(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|Pinterest)"
+        },
+        {
+          "type": "query",
+          "key": "token",
+          "value": "(?<token>[A-Za-z0-9_-]{20,255})"
+        }
+      ],
+      "destination": "/api/track-preview?codigo=:codigo&token=:token"
+    },
     { "source": "/track/:path*", "destination": "/index.html" }
   ],
   "images": {
