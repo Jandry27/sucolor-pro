@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import handler from '../../api/track-preview';
+import vercelConfig from '../../vercel.json';
 
 const codigoOrden = 'SC-2026-0027';
 const tokenOrden = 'token_de_prueba_123456789012345';
@@ -34,6 +35,17 @@ describe('vista previa de seguimiento para redes sociales', () => {
     afterEach(() => {
         vi.unstubAllGlobals();
         vi.unstubAllEnvs();
+    });
+
+    it('reconoce User-Agent de WhatsApp y Facebook con su versión', () => {
+        const ruta = vercelConfig.rewrites.find(regla => regla.source === '/track/:codigo');
+        const patron = ruta?.has.find(condicion => condicion.key === 'user-agent')?.value;
+        expect(patron).toBeDefined();
+        if (!patron) throw new Error('Falta la regla de User-Agent para compartir órdenes.');
+
+        const coincidencia = new RegExp(patron.replace('(?i)', ''), 'i');
+        expect(coincidencia.test('WhatsApp/2.24 Preview Bot')).toBe(true);
+        expect(coincidencia.test('facebookexternalhit/1.1')).toBe(true);
     });
 
     it('genera metadatos con una portada de Cloudinary y la primera foto de la orden', async () => {
